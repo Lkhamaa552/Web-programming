@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 13-2 · Practice Challenge: Course Catalog</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <!-- React, React Router v6 and Babel from a CDN, so everything works in one HTML file -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@remix-run/router@1.21.0/dist/router.umd.min.js"></script>
+  <script src="https://unpkg.com/react-router@6.28.0/dist/umd/react-router.production.min.js"></script>
+  <script src="https://unpkg.com/react-router-dom@6.28.0/dist/umd/react-router-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    .app-nav { display: flex; gap: 6px; flex-wrap: wrap; background: #fff; border: 2px solid var(--border); border-radius: 999px; padding: 6px; margin: 8px 0 18px; }
+    .app-nav a { text-decoration: none; color: var(--muted); font-weight: 800; padding: 6px 16px; border-radius: 999px; }
+    .app-nav a.active { background: var(--accent); color: #fff; }
+    .url { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; color: var(--muted); margin: 0 0 4px; }
+    .course-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .course-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 2px solid var(--border); border-radius: 16px; padding: 12px 16px; }
+    .course-list strong { display: block; }
+    .course-list a { font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .big404 { font: 600 4rem "Fredoka", sans-serif; color: var(--accent); margin: 0; line-height: 1; }
+    dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+    dt { font-weight: 800; color: var(--muted); }
+    dd { margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-13-2">← Back to my course page</a>
+    <h1>Practice Challenge · Course Catalog</h1>
+    <p class="lead">From the video lecture (page 13). Routes: <code>/</code>, <code>/courses</code>, <code>/courses/:id</code>, <code>/about</code> and <code>*</code> (404). Bonus: the NavBar highlights the active link. This single HTML file uses <strong>HashRouter</strong>, so the route appears after <code>#</code> in the address bar.</p>
+    <div id="root"></div>
+  </main>
+
+  <script type="text/babel">
+    const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+    // Sample course data (the first three come from the lecture example)
+    const courses = [
+      { id: 1, title: "Web Programming", instructor: "Dr. Toshpulatov", credits: 3, about: "HTML, CSS, JavaScript, Git and React, with a weekly portfolio." },
+      { id: 2, title: "Database Systems", instructor: "Dr. Kim", credits: 3, about: "Relational models, SQL queries and database design." },
+      { id: 3, title: "Mobile App Dev", instructor: "Dr. Lee", credits: 2, about: "Building mobile apps and thinking about small screens." },
+      { id: 4, title: "Operating Systems", instructor: "Dr. Park", credits: 3, about: "Processes, threads, memory and file systems, with Ubuntu labs." },
+      { id: 5, title: "Data Structures", instructor: "Dr. Choi", credits: 3, about: "Lists, stacks, queues, trees and how to choose between them." }
+    ];
+
+    // Shared layout: NavBar on every page, the matched page renders in <Outlet />
+    function Layout() {
+      const location = useLocation();
+      const linkClass = ({ isActive }) => (isActive ? "active" : "");
+      return (
+        <div className="card">
+          <p className="url">Current route: {location.pathname}</p>
+          <nav className="app-nav" aria-label="Course catalog">
+            <NavLink to="/" end className={linkClass}>Home</NavLink>
+            <NavLink to="/courses" className={linkClass}>Courses</NavLink>
+            <NavLink to="/about" className={linkClass}>About</NavLink>
+          </nav>
+          <Outlet />
+        </div>
+      );
+    }
+
+    function Home() {
+      return (
+        <>
+          <h2>Welcome to my course catalog 👋</h2>
+          <p>This semester I am collecting the courses of the Computer Engineering program in one place.</p>
+          <p><Link to="/courses">Browse the courses →</Link> &nbsp;·&nbsp; <Link to="/about">About this app</Link></p>
+        </>
+      );
+    }
+
+    function CourseList() {
+      return (
+        <>
+          <h2>Courses ({courses.length})</h2>
+          <ul className="course-list">
+            {courses.map((c) => (
+              <li key={c.id}>
+                <span><strong>{c.title}</strong>{c.instructor}</span>
+                <Link to={`/courses/${c.id}`}>Details →</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+
+    function CourseDetail() {
+      const { id } = useParams();                       // a string, e.g. "2"
+      const navigate = useNavigate();
+      const course = courses.find((c) => c.id === Number(id));
+
+      if (!course) {
+        return <p>No course with id {id}. <Link to="/courses">Back to the list</Link></p>;
+      }
+      return (
+        <>
+          <button type="button" className="light" onClick={() => navigate(-1)}>← Back</button>
+          <h2>{course.title}</h2>
+          <dl>
+            <dt>Instructor</dt><dd>{course.instructor}</dd>
+            <dt>Credits</dt><dd>{course.credits}</dd>
+            <dt>About</dt><dd>{course.about}</dd>
+          </dl>
+        </>
+      );
+    }
+
+    function About() {
+      return (
+        <>
+          <h2>About</h2>
+          <p>A small single page application made with React Router v6 for Week 13. Clicking a link changes the URL and the page content without reloading the page.</p>
+        </>
+      );
+    }
+
+    function NotFound() {
+      return (
+        <>
+          <p className="big404">404</p>
+          <h2>Page not found</h2>
+          <p><Link to="/">Go back home</Link></p>
+        </>
+      );
+    }
+
+    function App() {
+      return (
+        <HashRouter>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="courses" element={<CourseList />} />
+              <Route path="courses/:id" element={<CourseDetail />} />
+              <Route path="about" element={<About />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
