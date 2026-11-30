@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 13-2 · Practice Exercises 1–4</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@remix-run/router@1.21.0/dist/router.umd.min.js"></script>
+  <script src="https://unpkg.com/react-router@6.28.0/dist/umd/react-router.production.min.js"></script>
+  <script src="https://unpkg.com/react-router-dom@6.28.0/dist/umd/react-router-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    pre { background: #2A2238; color: #F3EFF9; padding: 12px 14px; border-radius: 12px; overflow-x: auto; font-size: 0.9rem; }
+    .q { font-weight: 800; }
+    .tag { display: inline-block; background: var(--tint); color: var(--accent); font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; }
+    .demo-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .demo-nav a { text-decoration: none; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--accent); }
+    .demo-nav a.active { background: var(--accent); color: #fff; }
+    .demo-box { border: 2px dashed var(--border); border-radius: 14px; padding: 12px 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-13-2">← Back to my course page</a>
+    <h1>Practice Exercises 1–4</h1>
+    <p class="lead">My answers to the four study guide exercises, plus a small live demo at the bottom that uses all of them.</p>
+
+    <section class="card">
+      <span class="tag">EXERCISE 1</span>
+      <p class="q">What does &lt;Link to="/profile"&gt; do differently from &lt;a href="/profile"&gt; in a React SPA?</p>
+      <p><strong>&lt;Link&gt;</strong> changes the URL with the browser History API and React Router only re-renders the matching component. There is no page reload and no new request to the server, so React state (for example a form I started typing) is kept.</p>
+      <p><strong>&lt;a href&gt;</strong> makes the browser load a completely new page from the server. The whole app starts again from zero and all state is lost.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 2</span>
+      <p class="q">Route: /products/:productId/reviews/:reviewId. Read both parameters with useParams.</p>
+<pre>import { useParams } from 'react-router-dom';
+
+function ReviewDetail() {
+  const { productId, reviewId } = useParams();
+  // /products/42/reviews/7 → productId = "42", reviewId = "7"
+  return &lt;h2&gt;Review {reviewId} for product {productId}&lt;/h2&gt;;
+}</pre>
+      <p>Both values are <strong>strings</strong>. I use <code>Number(productId)</code> when I need to compare with a number id.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 3</span>
+      <p class="q">After a successful submit, go to /success so that Back does not return to the form.</p>
+<pre>const navigate = useNavigate();
+// after the form is valid and sent:
+navigate('/success', { replace: true });</pre>
+      <p><code>replace: true</code> replaces the form page in the history instead of adding a new entry, so the Back button skips the form.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 4</span>
+      <p class="q">What is &lt;Outlet /&gt; for, and where does it go?</p>
+      <p><code>&lt;Outlet /&gt;</code> is a placeholder inside a <strong>parent layout route</strong>. React Router renders the matching child route there. I put it in my Layout component between the NavBar and the Footer, so every page shares the same menu and footer.</p>
+<pre>function Layout() {
+  return (
+    &lt;&gt;
+      &lt;NavBar /&gt;
+      &lt;Outlet /&gt;   {/* Home, About, Projects... appear here */}
+      &lt;Footer /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+    </section>
+
+    <section class="card">
+      <span class="tag">LIVE DEMO</span>
+      <p>Layout with <code>&lt;Outlet /&gt;</code> (Ex. 4), links without reload (Ex. 1), two URL parameters (Ex. 2) and a form that redirects with <code>replace: true</code> (Ex. 3).</p>
+      <div id="root"></div>
+    </section>
+  </main>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const { HashRouter, Routes, Route, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+    function DemoLayout() {
+      const { pathname } = useLocation();
+      const cls = ({ isActive }) => (isActive ? "active" : "");
+      return (
+        <>
+          <div className="demo-nav">
+            <NavLink to="/" end className={cls}>Start</NavLink>
+            <NavLink to="/products/42/reviews/7" className={cls}>Review 7 of product 42</NavLink>
+            <NavLink to="/feedback" className={cls}>Feedback form</NavLink>
+          </div>
+          <p className="hint">Route: {pathname}</p>
+          <div className="demo-box"><Outlet /></div>
+        </>
+      );
+    }
+
+    function Start() {
+      return <p>Type something in the feedback form, then use the menu. The page never reloads.</p>;
+    }
+
+    function ReviewDetail() {
+      const { productId, reviewId } = useParams();
+      return <p><strong>Review {reviewId}</strong> for product {productId} (types: {typeof productId}, {typeof reviewId})</p>;
+    }
+
+    function FeedbackForm() {
+      const [text, setText] = useState("");
+      const navigate = useNavigate();
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!text.trim()) return;
+        navigate("/success", { replace: true });   // Back will skip this form
+      }
+      return (
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="fb" className="legend">Your feedback</label>
+          <input id="fb" type="text" value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="buttons"><button type="submit" disabled={!text.trim()}>Send</button></div>
+        </form>
+      );
+    }
+
+    function Success() {
+      return <p className="success">Thanks! Now press the browser Back button: it skips the form.</p>;
+    }
+
+    function Demo() {
+      return (
+        <HashRouter>
+          <Routes>
+            <Route path="/" element={<DemoLayout />}>
+              <Route index element={<Start />} />
+              <Route path="products/:productId/reviews/:reviewId" element={<ReviewDetail />} />
+              <Route path="feedback" element={<FeedbackForm />} />
+              <Route path="success" element={<Success />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Demo />);
+  </script>
+</body>
+</html>
