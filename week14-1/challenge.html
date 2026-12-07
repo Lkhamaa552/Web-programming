@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 14 · Practice Challenge: Three-State Fetch</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    .search { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .search input { flex: 1; min-width: 180px; }
+    .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .state { display: inline-block; font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--accent); }
+    .spinner { width: 34px; height: 34px; border: 4px solid var(--tint); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 16px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .err { background: #FFF1F0; color: #B3261E; border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .repo { border: 2px solid var(--border); border-radius: 16px; padding: 12px 14px; background: #fff; }
+    .repo h3 { margin: 0 0 4px; font-size: 1.05rem; word-break: break-word; }
+    .repo p { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+    .meta { display: flex; gap: 10px; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-14">← Back to my course page</a>
+    <h1>Practice Challenge · Three-State Fetch</h1>
+    <p class="lead">The ProjectList from page 13: <strong>loading → data</strong> or <strong>loading → error</strong>. It checks <code>res.ok</code>, resets the error before every request, and uses an <code>AbortController</code> so an old request is cancelled when the username changes.</p>
+    <div id="root"></div>
+  </main>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function Spinner() {
+      return <div className="spinner" role="status" aria-label="Loading"></div>;
+    }
+
+    function ErrorMessage({ message }) {
+      return <p className="err" role="alert">Something went wrong: {message}</p>;
+    }
+
+    function RepoGrid({ repos }) {
+      if (repos.length === 0) return <p>This user has no public repositories.</p>;
+      return (
+        <div className="grid">
+          {repos.map((r) => (
+            <article className="repo" key={r.id}>
+              <h3><a href={r.html_url} target="_blank" rel="noopener">{r.name}</a></h3>
+              <p>{r.description || 'No description'}</p>
+              <div className="meta">
+                <span>{r.language || '—'}</span>
+                <span>★ {r.stargazers_count}</span>
+                <span>⑂ {r.forks_count}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      );
+    }
+
+    function ProjectList({ username }) {
+      const [repos, setRepos] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setLoading(true);
+        setError(null);   // reset, otherwise an old error stays on screen
+
+        fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=12`, { signal: controller.signal })
+          .then((res) => {
+            if (!res.ok) throw new Error(`${res.status}: ${res.status === 404 ? 'user not found' : res.statusText}`);
+            return res.json();
+          })
+          .then((data) => { setRepos(data); setLoading(false); })
+          .catch((err) => {
+            if (err.name !== 'AbortError') { setError(err.message); setLoading(false); }
+          });
+
+        return () => controller.abort();   // cleanup
+      }, [username]);
+
+      const state = loading ? 'loading' : error ? 'error' : 'data';
+      return (
+        <section className="card">
+          <p>Repositories of <strong>{username}</strong> &nbsp;<span className="state">state: {state}</span></p>
+          {loading && <Spinner />}
+          {!loading && error && <ErrorMessage message={error} />}
+          {!loading && !error && <RepoGrid repos={repos} />}
+        </section>
+      );
+    }
+
+    function App() {
+      const [input, setInput] = useState('Lkhamaa552');
+      const [username, setUsername] = useState('Lkhamaa552');
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (input.trim()) setUsername(input.trim());
+      }
+
+      function pick(name) { setInput(name); setUsername(name); }
+
+      return (
+        <>
+          <form className="card" onSubmit={handleSubmit}>
+            <label htmlFor="user" className="legend">GitHub username</label>
+            <div className="search">
+              <input id="user" value={input} onChange={(e) => setInput(e.target.value)} />
+              <button type="submit">Load repos</button>
+            </div>
+            <div className="quick">
+              <button type="button" className="light" onClick={() => pick('Lkhamaa552')}>Me</button>
+              <button type="button" className="light" onClick={() => pick('murun05')}>Teammate</button>
+              <button type="button" className="light" onClick={() => pick('this-user-does-not-exist-404')}>Try an error (404)</button>
+            </div>
+            <p className="hint">Tip: click two buttons quickly. The first request is aborted, so the list never shows the wrong user.</p>
+          </form>
+          <ProjectList username={username} />
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
