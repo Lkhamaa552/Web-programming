@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 14 · Practice Exercises 1–4</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  <style>
+    pre { background: #2A2238; color: #F3EFF9; padding: 12px 14px; border-radius: 12px; overflow-x: auto; font-size: 0.88rem; }
+    .q { font-weight: 800; }
+    .tag { display: inline-block; background: var(--tint); color: var(--accent); font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; }
+    .demo { border: 2px dashed var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+    .err { color: #B3261E; font-weight: 700; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    td, th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    th { background: var(--tint); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-14">← Back to my course page</a>
+    <h1>Practice Exercises 1–4</h1>
+    <p class="lead">My answers to the four Study Guide exercises. Exercises 2 and 4 also have a small live demo.</p>
+
+    <section class="card">
+      <span class="tag">EXERCISE 1</span>
+      <p class="q">Why can't you mark the useEffect callback itself as async?</p>
+      <p>An <code>async</code> function always returns a <strong>Promise</strong>. React expects the effect to return either nothing or a <strong>cleanup function</strong>. If it gets a Promise, it cannot run the cleanup, and React shows a warning.</p>
+      <p>The fix: write an async function <em>inside</em> the effect and call it right away.</p>
+<pre>// ✗ wrong
+useEffect(async () =&gt; { const res = await fetch(url); }, [url]);
+
+// ✓ right
+useEffect(() =&gt; {
+  async function load() {
+    const res = await fetch(url);
+    setData(await res.json());
+  }
+  load();
+}, [url]);</pre>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 2</span>
+      <p class="q">Write a component that fetches post #1 from JSONPlaceholder when it mounts, and shows the title or an error message.</p>
+<pre>function FirstPost() {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    fetch('https://jsonplaceholder.typicode.com/posts/1', { signal: controller.signal })
+      .then((res) =&gt; {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((data) =&gt; { setPost(data); setLoading(false); })
+      .catch((err) =&gt; {
+        if (err.name !== 'AbortError') { setError(err.message); setLoading(false); }
+      });
+    return () =&gt; controller.abort();   // runs on unmount
+  }, []);                               // [] = only once, when it mounts
+
+  if (loading) return &lt;p&gt;Loading…&lt;/p&gt;;
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  return &lt;h3&gt;{post.title}&lt;/h3&gt;;
+}</pre>
+      <p>Live result (I added a button to try a post id that does not exist):</p>
+      <div class="demo" id="demo2"></div>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 3</span>
+      <p class="q">What is the difference between JSON.parse(text) and response.json()?</p>
+      <table>
+        <tr><th></th><th>JSON.parse(text)</th><th>response.json()</th></tr>
+        <tr><td>Input</td><td>a string that is already in memory</td><td>the body of a fetch Response (a stream)</td></tr>
+        <tr><td>Returns</td><td>the object right away (synchronous)</td><td>a <strong>Promise</strong>, so I need <code>await</code> or <code>.then()</code></td></tr>
+        <tr><td>Can I call it twice?</td><td>yes</td><td>no, the body can be read only once</td></tr>
+      </table>
+      <p>Both throw a <code>SyntaxError</code> if the text is not valid JSON. <code>response.json()</code> is basically "read the body as text, then JSON.parse it".</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 4</span>
+      <p class="q">The fetch succeeds (HTTP 200) but the data looks wrong. How would you check the status code and content-type programmatically?</p>
+<pre>const res = await fetch(url);
+console.log(res.status, res.ok);                       // e.g. 200 true
+const type = res.headers.get('content-type');          // e.g. "application/json; charset=utf-8"
+
+if (!res.ok) throw new Error('HTTP ' + res.status);
+if (!type || !type.includes('application/json')) {
+  const text = await res.text();                       // maybe an HTML page
+  throw new Error('Expected JSON but got: ' + type);
+}
+const data = await res.json();</pre>
+      <p>A 200 response can still be the wrong thing, for example an HTML error page or a login page. So I check <code>res.ok</code> and the <code>content-type</code> header <em>before</em> calling <code>res.json()</code>.</p>
+      <div class="demo" id="demo4"></div>
+    </section>
+  </main>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function FirstPost({ id }) {
+      const [post, setPost] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setLoading(true); setError(null);
+        fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal: controller.signal })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then((data) => { setPost(data); setLoading(false); })
+          .catch((err) => {
+            if (err.name !== 'AbortError') { setError(err.message); setLoading(false); }
+          });
+        return () => controller.abort();
+      }, [id]);
+
+      if (loading) return <p>Loading post {id}…</p>;
+      if (error) return <p className="err">Error: {error}</p>;
+      return <p>Post #{post.id}: <strong>{post.title}</strong></p>;
+    }
+
+    function Demo2() {
+      const [id, setId] = useState(1);
+      return (
+        <>
+          <FirstPost id={id} />
+          <div className="buttons">
+            <button type="button" onClick={() => setId(1)}>Post #1</button>
+            <button type="button" className="light" onClick={() => setId(9999)}>Post #9999 (404)</button>
+          </div>
+        </>
+      );
+    }
+
+    function Demo4() {
+      const [rows, setRows] = useState([]);
+
+      async function check(label, url) {
+        try {
+          const res = await fetch(url);
+          const type = res.headers.get('content-type') || 'none';
+          const okJson = res.ok && type.includes('application/json');
+          setRows((prev) => [...prev, { label, status: res.status, type, verdict: okJson ? '✓ safe to call res.json()' : '✗ do not parse as JSON' }]);
+        } catch (err) {
+          setRows((prev) => [...prev, { label, status: '—', type: '—', verdict: 'network error: ' + err.message }]);
+        }
+      }
+
+      return (
+        <>
+          <div className="buttons">
+            <button type="button" onClick={() => check('JSON API', 'https://jsonplaceholder.typicode.com/posts/1')}>Check a JSON API</button>
+            <button type="button" className="light" onClick={() => check('HTML page', '../index.html')}>Check an HTML page</button>
+            <button type="button" className="light" onClick={() => check('Missing post', 'https://jsonplaceholder.typicode.com/posts/9999')}>Check a 404</button>
+          </div>
+          {rows.length > 0 && (
+            <table>
+              <thead><tr><th>Request</th><th>status</th><th>content-type</th><th>Result</th></tr></thead>
+              <tbody>{rows.map((r, i) => <tr key={i}><td>{r.label}</td><td>{r.status}</td><td>{r.type}</td><td>{r.verdict}</td></tr>)}</tbody>
+            </table>
+          )}
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('demo2')).render(<Demo2 />);
+    ReactDOM.createRoot(document.getElementById('demo4')).render(<Demo4 />);
+  </script>
+</body>
+</html>
