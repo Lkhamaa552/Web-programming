@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 14-2 · Practice Exercises 1–4 (Node.js)</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <style>
+    pre { background: #2A2238; color: #F3EFF9; padding: 12px 14px; border-radius: 12px; overflow-x: auto; font-size: 0.88rem; }
+    .q { font-weight: 800; }
+    .tag { display: inline-block; background: var(--tint); color: var(--accent); font-weight: 800; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    td, th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--tint); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-14-2">← Back to my course page</a>
+    <h1>Practice Exercises 1–4 · Node.js</h1>
+    <p class="lead">My answers to the four Study Guide exercises. The script for Exercise 3 is also in my <a href="https://github.com/Lkhamaa552/node-lab/blob/main/list-files.js" target="_blank" rel="noopener">node-lab repo</a>.</p>
+
+    <section class="card">
+      <span class="tag">EXERCISE 1</span>
+      <p class="q">What is the difference between fs.readFileSync and fs.readFile?</p>
+      <table>
+        <tr><th>fs.readFileSync</th><th>fs.readFile (or fs.promises.readFile)</th></tr>
+        <tr><td><strong>Blocking:</strong> Node stops and waits until the whole file is read. Nothing else can run meanwhile.</td>
+            <td><strong>Non-blocking:</strong> Node starts the read, goes back to the event loop and handles other work. The result comes later in a callback or Promise.</td></tr>
+        <tr><td>Returns the data directly.</td><td>Gives the data to a callback, or a Promise I can <code>await</code>.</td></tr>
+        <tr><td>OK for a small script or reading a config file once at startup.</td><td>Use it in a server, so one slow file does not freeze every other request.</td></tr>
+      </table>
+<pre>const data = fs.readFileSync('notes.txt', 'utf8');        // waits here
+
+const text = await fsp.readFile('notes.txt', 'utf8');     // other work can run</pre>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 2</span>
+      <p class="q">What is the difference between module.exports and exports?</p>
+      <p><code>exports</code> is only a shortcut that points to <code>module.exports</code>. What <code>require()</code> really returns is <code>module.exports</code>.</p>
+<pre>// ✓ works: adds a property to the same object
+exports.add = (a, b) =&gt; a + b;
+
+// ✗ does not work: exports now points to a new function,
+//   but module.exports is still the old empty object
+exports = function greet() {};
+
+// ✓ to export ONE thing, assign module.exports
+module.exports = function greet() {};</pre>
+      <p>So: adding properties to <code>exports</code> is fine, but when I want to export a single function or class I use <code>module.exports</code>.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 3</span>
+      <p class="q">Write a Node.js script that lists every file in the current folder with its size.</p>
+<pre>// list-files.js   →   run it: node list-files.js
+const fsp = require('fs/promises');
+const path = require('path');
+
+async function listFiles(folder) {
+  const names = await fsp.readdir(folder);
+
+  for (const name of names) {
+    const stats = await fsp.stat(path.join(folder, name));
+    if (stats.isFile()) {
+      const kb = (stats.size / 1024).toFixed(1);
+      console.log(`${name.padEnd(34)} ${kb} KB`);
+    }
+  }
+}
+
+listFiles(process.cwd()).catch((err) =&gt; {
+  console.error('Could not list files:', err.message);
+});</pre>
+      <p>Example output (the screenshot files are left out here):</p>
+<pre>.env.example                       0.0 KB
+.gitignore                         0.0 KB
+README.md                          0.5 KB
+list-files.js                      0.6 KB
+package.json                       0.3 KB
+server.js                          1.7 KB</pre>
+      <p><code>readdir</code> gives the names, <code>path.join</code> builds a correct path on Windows and Linux, <code>stat</code> gives the size, and <code>isFile()</code> skips folders like <code>data</code> and <code>node_modules</code>.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">EXERCISE 4</span>
+      <p class="q">Why should node_modules be in .gitignore?</p>
+      <ul>
+        <li><strong>It is huge.</strong> Even a small project can have thousands of files in it.</li>
+        <li><strong>It can be rebuilt.</strong> <code>package.json</code> and <code>package-lock.json</code> list every package, so anyone can run <code>npm install</code> and get the same versions.</li>
+        <li><strong>It can be system-specific.</strong> Some packages build native files for one operating system, which may not work on another computer.</li>
+      </ul>
+      <p>My node-lab <code>.gitignore</code> has two lines: <code>node_modules</code> and <code>.env</code> (secrets also stay out of Git).</p>
+    </section>
+  </main>
+</body>
+</html>
