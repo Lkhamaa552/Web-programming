@@ -1,0 +1,125 @@
+/* ============================================================
+   Case files theme for task pages (Aranjmaa)
+   The page is a typed report on manila paper, on a dark desk.
+   Loaded after each page's own <style>, so these rules win.
+   ============================================================ */
+:root {
+  --case-desk: #15181D;
+  --case-paper: #F4ECD6;
+  --case-folder: #EAD9B0;
+  --case-ink: #2B2418;
+  --case-muted: #5E523C;
+  --case-line: #C9B27C;
+  --case-red: #B3261E;
+  --case-lamp: #FFD68A;
+  /* pages that use these variable names get the new colors too */
+  --bg: #F4ECD6;
+  --card: #FBF6E8;
+  --accent: #B3261E;
+  --accent-dark: #8C1D17;
+  --tint: #EAD9B0;
+  --accent-tint: #EAD9B0;
+  --text: #2B2418;
+  --muted: #5E523C;
+  --border: #C9B27C;
+}
+
+html {
+  background:
+    radial-gradient(900px 480px at 50% -100px, rgba(255, 214, 138, 0.16), transparent 70%),
+    #15181D !important;
+  min-height: 100%;
+}
+
+body {
+  box-sizing: border-box !important;
+  max-width: 1000px !important;
+  margin: 40px auto !important;
+  padding: 26px 30px 34px !important;
+  background: #F4ECD6 !important;
+  color: #2B2418 !important;
+  font-family: "Courier Prime", "Courier New", monospace !important;
+  line-height: 1.6;
+  border-radius: 4px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+}
+
+h1, h2, h3, h4 {
+  font-family: "Special Elite", "Courier New", monospace !important;
+  font-weight: 400 !important;
+  color: #2B2418 !important;
+  letter-spacing: 0.01em;
+}
+h1 { border-bottom: 2px solid #2B2418; padding-bottom: 6px; }
+
+p, li, label, td, th, span, small, dt, dd, legend, figcaption { color: inherit; }
+
+a { color: #8C1D17 !important; }
+a:hover { color: #B3261E !important; }
+
+/* boxes and cards become folder sheets */
+.card, .box, .panel, .profile-card, .product-card, .task, .demo, .demo-box,
+.result, .output, .note, .tip, article, fieldset, .container > section {
+  background: #FBF6E8 !important;
+  color: #2B2418 !important;
+  border: 1px solid #C9B27C !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 0 rgba(43, 36, 24, 0.12) !important;
+}
+
+header, .header, .topbar, .hero, nav {
+  background: transparent !important;
+  color: #2B2418 !important;
+  box-shadow: none !important;
+}
+
+/* buttons: dark ink with lamp-yellow text */
+button, .btn, input[type="submit"], input[type="button"], input[type="reset"] {
+  background: #2B2418 !important;
+  color: #FFD68A !important;
+  border: 1px solid #2B2418 !important;
+  border-radius: 4px !important;
+  font-family: "Courier Prime", "Courier New", monospace !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+button:hover, .btn:hover { background: #8C1D17 !important; border-color: #8C1D17 !important; color: #FFF6E0 !important; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.light, .btn.ghost, .btn-ghost, button.secondary {
+  background: transparent !important;
+  color: #2B2418 !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+select, textarea {
+  box-sizing: border-box !important;
+  max-width: 100%;
+  background: #FFFDF6 !important;
+  color: #2B2418 !important;
+  border: 1px solid #8C7A55 !important;
+  border-radius: 3px !important;
+  font-family: "Courier Prime", "Courier New", monospace !important;
+}
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 3px solid #B3261E !important;
+  outline-offset: 2px;
+}
+
+code { background: #EAD9B0 !important; color: #2B2418 !important; padding: 0 4px; border-radius: 3px; }
+pre { background: #2B2418 !important; color: #F4ECD6 !important; border-radius: 4px !important; }
+pre code { background: transparent !important; color: inherit !important; }
+
+table { border-collapse: collapse; }
+th { background: #EAD9B0 !important; color: #2B2418 !important; }
+td, th { border-color: #C9B27C !important; }
+
+hr { border: 0; border-top: 1px dashed #8C7A55; }
+img { max-width: 100%; }
+
+/* error / success messages keep a clear meaning */
+.error, .err, .error-box, [role="alert"] { color: #8C1D17 !important; }
+.success { color: #2E5E3A !important; }
+
+@media (max-width: 640px) {
+  body { margin: 0 !important; padding: 18px 16px 28px !important; border-radius: 0; }
+}

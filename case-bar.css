@@ -1,0 +1,39 @@
+/* Case files theme: the top bar on every task page (Aranjmaa) */
+@import url("https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Oswald:wght@500;700&display=swap");
+
+.case-bar {
+  all: initial;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 10px 18px;
+  background: #15181D;
+  border-bottom: 3px solid #FFD68A;
+  border-radius: 6px;
+  font: 700 13px/1.4 "Courier Prime", "Courier New", monospace;
+  letter-spacing: 0.08em;
+  color: #FFD68A;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.case-bar a {
+  color: #FFD68A !important;
+  text-decoration: none !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+}
+.case-bar a:hover { text-decoration: underline !important; }
+.case-bar .case-id { color: #E9E4D8; }
+.case-bar .case-stamp {
+  font-family: "Oswald", sans-serif;
+  color: #FF8A80;
+  border: 2px solid #FF8A80;
+  padding: 0 8px;
+  transform: rotate(-4deg);
+  display: inline-block;
+}
