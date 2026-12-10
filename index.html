@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <style>
 /* ============================================================
    Web Programming — Course Portfolio
@@ -581,6 +582,233 @@ body {
   .week-card > * { grid-column: 1; }
   .week-card > .week-label { grid-row: auto; justify-self: start; padding: 6px 14px; margin-bottom: 10px; }
 }
+ /* ============================================================
+   CASE FILES THEME (Aranjmaa): every week is a secret case file
+   Dark night office, manila folders, typewriter font, stamps.
+   These rules come last, so they replace the older ones above.
+   ============================================================ */
+:root {
+  --bg: #15181D;            /* dark office at night */
+  --card: #EAD9B0;          /* manila folder paper */
+  --paper: #F4ECD6;         /* inside page */
+  --accent: #B3261E;        /* red "classified" stamp */
+  --accent-dark: #8C1D17;
+  --accent-tint: #E2CC98;
+  --text: #2B2418;          /* typewriter ink */
+  --muted: #5E523C;
+  --border: #C9B27C;
+  --lamp: #FFD68A;          /* desk lamp light */
+  --serif: "Special Elite", "Courier New", monospace;
+  --sans: "Courier Prime", "Courier New", monospace;
+  --radius: 6px;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 50% -120px, rgba(255, 214, 138, 0.18), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 4px),
+    var(--bg);
+  color: #E9E4D8;
+}
+
+/* ---------- Header ---------- */
+.site-header { background: rgba(14, 16, 20, 0.92); border-bottom: 1px solid #2C3038; backdrop-filter: blur(6px); }
+.site-nav a { color: #B9B2A2; font-family: var(--sans); border-radius: 4px; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.06em; }
+.site-nav a:hover, .site-nav a.is-active { background: var(--lamp); color: #15181D; }
+.logo { color: var(--lamp); font-family: var(--serif); }
+.menu-toggle { font-family: var(--sans); }
+
+/* ---------- Hero: case board with my agent ID ---------- */
+.hero.case-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 40px;
+  align-items: center;
+  padding-block: 56px 40px;
+  overflow: hidden;
+}
+.case-hero .eyebrow { color: var(--lamp); font-family: var(--sans); letter-spacing: 0.25em; text-transform: uppercase; }
+.case-hero h1 {
+  font-family: var(--serif);
+  color: #F4ECD6;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.05;
+  font-weight: 400;
+  min-height: 1.1em;
+}
+.case-hero h1 .cursor { display: inline-block; width: 0.55em; border-bottom: 4px solid var(--lamp); margin-left: 4px; animation: blink 1s steps(1) infinite; }
+.case-hero .hero-desc { color: #C9C2B2; font-family: var(--sans); max-width: 52ch; }
+.case-hero .hero-student { color: #E9E4D8; font-family: var(--sans); }
+.case-note { margin-top: 18px; display: inline-block; font-family: var(--serif); color: #15181D; background: var(--lamp); padding: 6px 14px; transform: rotate(-1.5deg); box-shadow: 0 6px 14px rgba(0,0,0,0.4); }
+
+/* moving flashlight over the hero (follows the mouse) */
+.case-hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(260px 260px at var(--fx, 70%) var(--fy, 40%), rgba(255, 214, 138, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+/* my own agent ID card (an invented agency, not a real one) */
+.agent-id {
+  position: relative;
+  background: linear-gradient(160deg, #FBF6E8, #E8DDC2);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+  transform: rotate(2.5deg);
+  transition: transform 0.4s ease;
+  font-family: var(--sans);
+}
+.agent-id:hover { transform: rotate(0deg) scale(1.03); }
+.agent-id .id-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2B2418; padding-bottom: 8px; margin-bottom: 12px; }
+.agent-id .agency { font-family: "Oswald", sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: 0.95rem; line-height: 1.2; }
+.agent-id .seal { width: 46px; height: 46px; border-radius: 50%; border: 3px double #2B2418; display: grid; place-items: center; font-family: var(--serif); font-size: 0.75rem; }
+.agent-id .id-body { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start; }
+.agent-id img { width: 110px; height: 135px; object-fit: cover; object-position: top; filter: grayscale(0.6) contrast(1.1); border: 2px solid #2B2418; }
+.agent-id dl { margin: 0; display: grid; gap: 4px; font-size: 0.85rem; }
+.agent-id dt { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.agent-id dd { margin: 0 0 4px; font-weight: 700; }
+.agent-id .sign { font-family: var(--serif); font-size: 1.2rem; border-top: 1px solid #2B2418; margin-top: 10px; padding-top: 6px; }
+.agent-id .stamp {
+  position: absolute; right: 14px; bottom: 18px;
+  font-family: "Oswald", sans-serif; font-weight: 700; letter-spacing: 0.1em;
+  color: rgba(179, 38, 30, 0.85); border: 3px solid rgba(179, 38, 30, 0.85);
+  padding: 2px 10px; transform: rotate(-14deg); font-size: 0.95rem;
+  animation: stampIn 0.6s 1.2s both;
+}
+
+/* ---------- Group project: evidence board ---------- */
+.group-card { background: var(--paper); color: var(--text); border: 0; border-radius: 6px; box-shadow: var(--shadow); }
+.group-title { color: var(--text); font-family: var(--serif); }
+.group-tagline, .group .week-desc { color: var(--muted); }
+
+/* ---------- Week cards: manila case folders ---------- */
+.week-grid { counter-reset: casefile; gap: 34px; }
+.week-card {
+  counter-increment: casefile;
+  position: relative;
+  background: var(--card);
+  color: var(--text);
+  border: 0;
+  border-radius: 0 8px 8px 8px;
+  box-shadow: var(--shadow);
+  margin-top: 22px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+/* folder tab */
+.week-card::before {
+  content: "CASE FILE #" counter(casefile, decimal-leading-zero);
+  position: absolute; left: 0; top: -26px;
+  height: 26px; padding: 4px 18px 0;
+  background: var(--card);
+  border-radius: 8px 8px 0 0;
+  font-family: var(--sans); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--muted);
+}
+/* stamp that "lands" when you point at the folder */
+.week-card::after {
+  content: "CLASSIFIED";
+  position: absolute; right: 26px; top: 18px;
+  font-family: "Oswald", sans-serif; font-weight: 700; letter-spacing: 0.12em; font-size: 0.85rem;
+  color: rgba(179, 38, 30, 0.75); border: 2px solid rgba(179, 38, 30, 0.75);
+  padding: 1px 8px; transform: rotate(8deg); opacity: 0.35;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.week-card:hover { transform: translateY(-4px) rotate(-0.3deg); box-shadow: var(--shadow-hover); }
+.week-card:hover::after { opacity: 1; transform: rotate(-6deg) scale(1.08); }
+
+.week-card > .week-label {
+  background: #2B2418; color: var(--lamp);
+  border-radius: 4px;
+  font-family: var(--sans); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.week-title { color: var(--text); font-family: var(--serif); font-weight: 400; padding-right: 130px; }
+.week-desc { color: var(--muted); font-family: var(--sans); }
+
+/* tasks = evidence tags */
+.task-chip {
+  background: var(--paper); color: var(--text);
+  border: 1px dashed #8C7A55; border-radius: 3px;
+  font-family: var(--sans); font-weight: 700; font-size: 0.88rem;
+}
+.task-chip::before { content: "▸ "; color: var(--accent); }
+.task-chip:hover { background: #2B2418; color: var(--lamp); border-style: solid; }
+
+.btn { border-radius: 4px; font-family: var(--sans); background: #2B2418; color: var(--lamp); border-color: #2B2418; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--text); }
+
+/* footer + preview window */
+.site-footer { color: #9C9584; border-top: 1px solid #2C3038; }
+.site-footer a { color: var(--lamp); }
+
+a:focus-visible, button:focus-visible { outline-color: var(--lamp); }
+
+/* ---------- Animations ---------- */
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes stampIn { from { opacity: 0; transform: rotate(-14deg) scale(2.4); } to { opacity: 1; transform: rotate(-14deg) scale(1); } }
+@keyframes fileIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.js .week-card.reveal { opacity: 0; }
+.js .week-card.reveal.seen { animation: fileIn 0.5s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .week-card.reveal { opacity: 1; }
+}
+
+@media (max-width: 860px) {
+  .hero.case-hero { grid-template-columns: 1fr; }
+  .agent-id { max-width: 380px; transform: rotate(1deg); }
+}
+@media (max-width: 640px) {
+  .week-title { padding-right: 0; }
+  .week-card::after { display: none; }
+}
+ /* ---------- Flying saucer + my sky poster ---------- */
+.ufo {
+  position: absolute; top: 8px; left: -180px;
+  width: 160px; z-index: 0; pointer-events: none;
+  animation: ufoFly 16s linear infinite;
+}
+.ufo svg { display: block; animation: ufoBob 2.4s ease-in-out infinite; }
+.ufo-beam { animation: beamPulse 2.4s ease-in-out infinite; }
+.ufo-light { animation: blink 0.9s steps(1) infinite; }
+.ufo-light.l2 { animation-delay: 0.45s; }
+@keyframes ufoFly {
+  0% { left: -180px; }
+  45% { left: 45%; }
+  55% { left: 45%; }   /* stops for a moment to "scan" the page */
+  100% { left: calc(100% + 180px); }
+}
+@keyframes ufoBob { 50% { transform: translateY(10px) rotate(-3deg); } }
+@keyframes beamPulse { 50% { opacity: 0.35; } }
+
+.case-hero > div:not(.ufo):not(.agent-id) { position: relative; z-index: 1; }
+.sky-poster {
+  margin: 26px 0 0;
+  width: 180px;
+  transform: rotate(-3deg);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+  position: relative;
+  transition: transform 0.3s ease;
+}
+.sky-poster svg { display: block; width: 100%; height: auto; }
+.sky-poster::before {        /* tape at the top */
+  content: ""; position: absolute; top: -10px; left: 50%;
+  width: 70px; height: 20px; transform: translateX(-50%) rotate(4deg);
+  background: rgba(244, 236, 214, 0.55);
+}
+.sky-poster:hover { transform: rotate(0deg) scale(1.05); }
+.case-note + .sky-poster { display: block; }
+
+@media (max-width: 640px) {
+  .ufo { width: 110px; }
+  .sky-poster { width: 150px; }
+}
   </style>
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -617,11 +845,64 @@ body {
     </div>
   </header>
   <main id="main">
-    <section class="hero wrap">
-      <p class="eyebrow">Course portfolio</p>
-      <h1>Web Programming</h1>
-      <p class="hero-student">Aranjmaa Lkhamaa | <span class="nowrap">Student ID: 202637428</span></p>
-      <p class="hero-desc">A collection of my weekly assignments, exercises, and projects completed throughout the Web Programming course.</p>
+       <section class="hero wrap case-hero" id="case-hero">
+               <div class="ufo" aria-hidden="true">
+        <svg viewBox="0 0 160 120" width="160" height="120">
+          <defs>
+            <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#B8FFD9" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#B8FFD9" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polygon class="ufo-beam" points="62,52 98,52 140,120 20,120" fill="url(#beam)"/>
+          <ellipse cx="80" cy="30" rx="22" ry="18" fill="#BFE6F2" opacity="0.9"/>
+          <ellipse cx="80" cy="42" rx="62" ry="14" fill="#9AA3AE"/>
+          <ellipse cx="80" cy="38" rx="62" ry="9" fill="#C9D0D8"/>
+          <circle class="ufo-light" cx="38" cy="44" r="4" fill="#FFD68A"/>
+          <circle class="ufo-light l2" cx="62" cy="47" r="4" fill="#FF8A8A"/>
+          <circle class="ufo-light" cx="98" cy="47" r="4" fill="#8AF0C0"/>
+          <circle class="ufo-light l2" cx="122" cy="44" r="4" fill="#FFD68A"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">Course portfolio · Case files</p>
+        <h1 id="case-title" data-text="Web Programming">Web Programming</h1>
+        <p class="hero-student">Agent Aranjmaa Lkhamaa | <span class="nowrap">Student ID: 202637428</span></p>
+        <p class="hero-desc">Every week of this course is a case I had to solve. Open a folder to see the evidence: my tasks, homework and projects.</p>
+        <p class="case-note">Status: investigation ongoing</p>
+                <figure class="sky-poster" aria-label="My poster: a flying saucer over the trees, with the words Keep looking up, keep debugging">
+          <svg viewBox="0 0 200 260" width="200" height="260" aria-hidden="true">
+            <rect width="200" height="260" fill="#0E1B2B"/>
+            <g fill="#F4ECD6">
+              <circle cx="20" cy="22" r="1.2"/><circle cx="60" cy="40" r="1"/><circle cx="150" cy="18" r="1.4"/>
+              <circle cx="180" cy="60" r="1"/><circle cx="110" cy="30" r="0.9"/><circle cx="35" cy="80" r="1"/><circle cx="170" cy="100" r="1.2"/>
+            </g>
+            <polygon points="88,92 112,92 150,190 50,190" fill="#B8FFD9" opacity="0.25"/>
+            <ellipse cx="100" cy="78" rx="12" ry="10" fill="#BFE6F2"/>
+            <ellipse cx="100" cy="88" rx="38" ry="9" fill="#C9D0D8"/>
+            <path d="M0 200 L14 170 L28 200 L40 160 L55 200 L70 175 L84 200 L100 168 L116 200 L130 172 L146 200 L160 158 L176 200 L190 176 L200 200 L200 260 L0 260 Z" fill="#06100A"/>
+            <text x="100" y="228" text-anchor="middle" font-family="Oswald, sans-serif" font-size="17" font-weight="700" fill="#F4ECD6" letter-spacing="2">KEEP LOOKING UP</text>
+            <text x="100" y="248" text-anchor="middle" font-family="Courier Prime, monospace" font-size="11" fill="#FFD68A" letter-spacing="2">· KEEP DEBUGGING ·</text>
+          </svg>
+        </figure>
+      </div>
+      <div class="agent-id" aria-label="My student agent ID card">
+        <div class="id-top">
+          <span class="agency">BUREAU OF<br>WEB MYSTERIES</span>
+          <span class="seal" aria-hidden="true">B·W·M</span>
+        </div>
+        <div class="id-body">
+          <img src="https://lkhamaa552.github.io/portfolio/photo.jpg" alt="Photo of Aranjmaa Lkhamaa" width="110" height="135">
+          <dl>
+            <dt>Agent</dt><dd>Aranjmaa Lkhamaa</dd>
+            <dt>ID No.</dt><dd>202637428</dd>
+            <dt>Division</dt><dd>Web Programming</dd>
+            <dt>Clearance</dt><dd>Gachon University</dd>
+          </dl>
+        </div>
+        <p class="sign">A. Lkhamaa</p>
+        <span class="stamp">ACTIVE</span>
+      </div>
     </section>
     <section class="group wrap" id="group-project" aria-labelledby="group-title">
       <div class="group-card">
@@ -1058,6 +1339,52 @@ body {
       });
     })
     .catch(function () { /* offline or rate-limited: keep the page as it is */ });
+})();
+  </script>
+  <script>
+// Case files theme: typewriter title, flashlight that follows the mouse,
+// and folders that slide in when you scroll to them.
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. typewriter effect for the big title
+  var title = document.getElementById('case-title');
+  if (title && !reduce) {
+    var text = title.getAttribute('data-text');
+    var typed = document.createTextNode('');
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    title.textContent = '';
+    title.append(typed, cursor);
+    var i = 0;
+    (function type() {
+      typed.nodeValue = text.slice(0, i);
+      if (i < text.length) { i++; setTimeout(type, 90); }
+    })();
+  }
+
+  // 2. flashlight follows the mouse over the hero
+  var hero = document.getElementById('case-hero');
+  if (hero && !reduce) {
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      hero.style.setProperty('--fx', (e.clientX - r.left) + 'px');
+      hero.style.setProperty('--fy', (e.clientY - r.top) + 'px');
+    });
+  }
+
+  // 3. case folders slide in on scroll
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('seen'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.week-card').forEach(function (card) {
+      card.classList.add('reveal');
+      io.observe(card);
+    });
+  }
 })();
   </script>
 </body>
