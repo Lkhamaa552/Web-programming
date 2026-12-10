@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 14-2 · Node.js Server (node-lab)</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <style>
+    pre { background: #2A2238; color: #F3EFF9; padding: 12px 14px; border-radius: 12px; overflow-x: auto; font-size: 0.86rem; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    th { background: var(--tint); }
+    .route-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .route-btns button.active { background: var(--accent-dark); color: #fff; }
+    .response { border: 2px dashed var(--border); border-radius: 14px; padding: 10px 14px; }
+    .status { font-weight: 800; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .shots figure { margin: 0; }
+    .shots img { width: 100%; border-radius: 12px; border: 2px solid var(--border); }
+    .shots figcaption { font-size: 0.85rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-14-2">← Back to my course page</a>
+    <h1>Node.js Server · node-lab</h1>
+    <p class="lead">The lab from the lecture: a small HTTP server built only with Node's <code>http</code>, <code>fs</code> and <code>path</code> modules plus <code>dotenv</code>. A Node server cannot run on GitHub Pages (Pages only serves static files), so this page shows the code, a browser version of the same routes, and screenshots of the real server running on my computer.</p>
+
+    <section class="card">
+      <h2>What the lab asked</h2>
+      <table>
+        <tr><th>Requirement</th><th>What I did</th></tr>
+        <tr><td>GET <code>/</code> returns a welcome message</td><td>200, plain text "Welcome to my Node.js server!"</td></tr>
+        <tr><td>GET <code>/time</code> returns the current time as JSON</td><td>200, <code>{ "time": "..." }</code></td></tr>
+        <tr><td>Any other route returns 404</td><td>404, "404 Not Found"</td></tr>
+        <tr><td><code>npm start</code> script</td><td><code>"start": "node server.js"</code> in package.json</td></tr>
+        <tr><td>PORT from <code>.env</code> with dotenv</td><td><code>.env</code> is in .gitignore, <code>.env.example</code> is committed</td></tr>
+        <tr><td>Bonus: <code>/data</code> reads a JSON file with fs</td><td>200, contents of <code>data/projects.json</code></td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Try the routes</h2>
+      <p class="hint">This runs in your browser and answers exactly like my server.js does.</p>
+      <div class="route-btns" id="btns"></div>
+      <div class="response" id="response" aria-live="polite">Click a route.</div>
+    </section>
+
+    <section class="card">
+      <h2>Screenshots of the real server</h2>
+      <div class="shots">
+        <figure><img src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-07%20105743.png" alt="Browser showing the welcome message at localhost:3000" loading="lazy"><figcaption>GET /</figcaption></figure>
+        <figure><img src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-07%20105757.png" alt="Browser showing the time JSON" loading="lazy"><figcaption>GET /time</figcaption></figure>
+        <figure><img src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-07%20105818.png" alt="Browser showing the projects JSON" loading="lazy"><figcaption>GET /data (bonus)</figcaption></figure>
+        <figure><img src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-07%20105840.png" alt="Browser showing 404 Not Found" loading="lazy"><figcaption>GET /other → 404</figcaption></figure>
+        <figure><img src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-07%20110402.png" alt="VS Code terminal logging each request" loading="lazy"><figcaption>npm start and the request log</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>server.js</h2>
+<pre id="code">Loading server.js from my repo…</pre>
+      <p>Full project: <a href="https://github.com/Lkhamaa552/node-lab" target="_blank" rel="noopener">github.com/Lkhamaa552/node-lab</a></p>
+    </section>
+  </main>
+
+  <script>
+    // same data file the server reads for /data
+    const PROJECTS_URL = 'https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/data/projects.json';
+    const SERVER_URL = 'https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/server.js';
+
+    // the same routing logic as server.js, written for the browser
+    async function handle(url) {
+      if (url === '/') return { status: 200, type: 'text/plain', body: 'Welcome to my Node.js server! Try /time or /data' };
+      if (url === '/time') return { status: 200, type: 'application/json', body: JSON.stringify({ time: new Date().toISOString() }, null, 2) };
+      if (url === '/data') {
+        try {
+          const res = await fetch(PROJECTS_URL);
+          if (!res.ok) throw new Error(res.status);
+          return { status: 200, type: 'application/json', body: JSON.stringify(await res.json(), null, 2) };
+        } catch {
+          return { status: 500, type: 'application/json', body: JSON.stringify({ error: 'Could not read data file' }) };
+        }
+      }
+      return { status: 404, type: 'text/plain', body: '404 Not Found' };
+    }
+
+    const btns = document.getElementById('btns');
+    const out = document.getElementById('response');
+    ['/', '/time', '/data', '/other'].forEach((route) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'GET ' + route;
+      b.addEventListener('click', async () => {
+        btns.querySelectorAll('button').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        out.textContent = 'Loading…';
+        const r = await handle(route);
+        out.innerHTML = '';
+        const head = document.createElement('p');
+        head.className = 'status';
+        head.textContent = r.status + ' · Content-Type: ' + r.type;
+        const pre = document.createElement('pre');
+        pre.textContent = r.body;
+        out.append(head, pre);
+      });
+      btns.appendChild(b);
+    });
+
+    // show the real server.js from the repo
+    fetch(SERVER_URL)
+      .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
+      .then((text) => { document.getElementById('code').textContent = text; })
+      .catch(() => { document.getElementById('code').textContent = 'Could not load server.js. Open it on GitHub instead.'; });
+  </script>
+</body>
+</html>
