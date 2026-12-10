@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 14-2 · Practice Challenge: Student Grade Calculator</title>
+  <link rel="stylesheet" href="../week13-1/style.css">
+  <style>
+    pre { background: #2A2238; color: #F3EFF9; padding: 12px 14px; border-radius: 12px; overflow-x: auto; font-size: 0.86rem; max-height: 360px; }
+    textarea { width: 100%; min-height: 190px; font: 0.9rem ui-monospace, Consolas, monospace; padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    td, th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    th { background: var(--tint); }
+    .g { display: inline-block; min-width: 26px; text-align: center; font-weight: 800; border-radius: 8px; padding: 0 6px; color: #fff; }
+    .gA { background: #2E7D5B; } .gB { background: #3B6EA8; } .gC { background: #6B4FA0; } .gD { background: #B7791F; } .gF { background: #B3261E; }
+    .err { color: #B3261E; font-weight: 700; }
+    .shot { width: 100%; border-radius: 12px; border: 2px solid var(--border); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../index.html#week-14-2">← Back to my course page</a>
+    <h1>Practice Challenge · Student Grade Calculator</h1>
+    <p class="lead">From the video lecture (slide 13). The real version is a Node.js script, <code>grades.js</code>, that reads <code>students.json</code>, calculates each average, gives a grade, writes <code>grades.json</code> and prints a table. Below is the same logic running in the browser, then a screenshot of the Node version.</p>
+
+    <section class="card">
+      <h2>Requirements</h2>
+      <ol>
+        <li>Read <code>students.json</code> with 5 students: <code>[{ name, scores: [n1, n2, n3] }]</code></li>
+        <li>Calculate each student's average</li>
+        <li>Grade: A (90+), B (80+), C (70+), D (60+), F (below 60)</li>
+        <li>Write the results to <code>grades.json</code></li>
+        <li>Print a formatted table</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Try it</h2>
+      <label for="input" class="legend">students.json (you can edit the names and scores)</label>
+      <textarea id="input" spellcheck="false"></textarea>
+      <div class="buttons">
+        <button type="button" id="run">Calculate grades</button>
+        <button type="button" class="light" id="reset">Reset to my file</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Running the Node.js version</h2>
+      <p><code>node challenge/grades.js</code> in my node-lab folder:</p>
+      <img class="shot" src="https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/Screenshot%202026-12-08%20132734.png" alt="Terminal showing the student grade report table and class average 74.3" loading="lazy">
+      <h3>grades.js</h3>
+<pre id="code">Loading grades.js from my repo…</pre>
+      <p>Code: <a href="https://github.com/Lkhamaa552/node-lab/tree/main/challenge" target="_blank" rel="noopener">node-lab/challenge</a></p>
+    </section>
+  </main>
+
+  <script>
+    const BASE = 'https://raw.githubusercontent.com/Lkhamaa552/node-lab/main/challenge/';
+    let original = '';
+
+    // same functions as in grades.js
+    function average(scores) {
+      return scores.reduce((total, n) => total + n, 0) / scores.length;
+    }
+    function letterGrade(avg) {
+      if (avg >= 90) return 'A';
+      if (avg >= 80) return 'B';
+      if (avg >= 70) return 'C';
+      if (avg >= 60) return 'D';
+      return 'F';
+    }
+
+    function run() {
+      const out = document.getElementById('result');
+      out.innerHTML = '';
+      let students;
+      try {
+        students = JSON.parse(document.getElementById('input').value);
+        if (!Array.isArray(students)) throw new Error('The file must be an array of students.');
+        students.forEach((s) => {
+          if (typeof s.name !== 'string' || !Array.isArray(s.scores) || s.scores.length === 0) throw new Error('Each student needs a name and a scores array.');
+        });
+      } catch (err) {
+        out.innerHTML = '<p class="err"></p>';
+        out.firstChild.textContent = 'Invalid JSON: ' + err.message;
+        return;
+      }
+
+      const results = students.map((s) => {
+        const avg = average(s.scores);
+        return { name: s.name, scores: s.scores, average: Number(avg.toFixed(1)), grade: letterGrade(avg) };
+      });
+
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr><th>Name</th><th>Scores</th><th>Average</th><th>Grade</th></tr></thead>';
+      const body = document.createElement('tbody');
+      results.forEach((r) => {
+        const tr = document.createElement('tr');
+        [r.name, r.scores.join(', '), r.average].forEach((v) => {
+          const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+        });
+        const td = document.createElement('td');
+        td.innerHTML = '<span class="g g' + r.grade + '">' + r.grade + '</span>';
+        tr.appendChild(td);
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+
+      const classAvg = document.createElement('p');
+      classAvg.innerHTML = '<strong>Class average:</strong> ' + average(results.map((r) => r.average)).toFixed(1);
+      const label = document.createElement('p');
+      label.innerHTML = '<strong>grades.json</strong> (what the script writes):';
+      const pre = document.createElement('pre');
+      pre.textContent = JSON.stringify(results, null, 2);
+      out.append(table, classAvg, label, pre);
+    }
+
+    document.getElementById('run').addEventListener('click', run);
+    document.getElementById('reset').addEventListener('click', () => {
+      document.getElementById('input').value = original;
+      run();
+    });
+
+    // load my real students.json and grades.js from the repo
+    fetch(BASE + 'students.json')
+      .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
+      .then((text) => { original = text.trim(); document.getElementById('input').value = original; run(); })
+      .catch(() => {
+        original = '[\n  { "name": "김민준", "scores": [85, 92, 78] },\n  { "name": "이서연", "scores": [95, 88, 97] }\n]';
+        document.getElementById('input').value = original; run();
+      });
+    fetch(BASE + 'grades.js')
+      .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
+      .then((text) => { document.getElementById('code').textContent = text; })
+      .catch(() => { document.getElementById('code').textContent = 'Could not load grades.js. Open it on GitHub instead.'; });
+  </script>
+</body>
+</html>
